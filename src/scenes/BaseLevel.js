@@ -2,6 +2,7 @@ import { LEVELS } from "../config/levels.js";
 import { BAND_TOP, BAND_BOTTOM } from "../utils/constants.js";
 import HazardSystem from "../utils/HazardSystem.js";
 import NpcManager from "../utils/NpcManager.js";
+import Hud from "../utils/Hud.js";
 
 export default class BaseLevel extends Phaser.Scene {
   preload() {
@@ -25,8 +26,11 @@ export default class BaseLevel extends Phaser.Scene {
 
   create() {
     this.cfg = LEVELS[this.scene.key];
-    this.score = 0;
+    this.score = this.registry.get("score") ?? 0;
     this.isPushing = false;
+    this.lives = this.registry.get("lives") ?? 3;
+    this.saved = 0;
+    this.levelEnded = false;
 
     // Fondo (960x540, calzado a la pantalla).
     this.add.image(this.scale.width / 2, this.scale.height / 2, "fondo");
@@ -38,6 +42,9 @@ export default class BaseLevel extends Phaser.Scene {
 
     this.hazards = new HazardSystem(this);
     this.hazards.start();
+
+    this.hud = new Hud(this);
+    this.refreshHud();
   }
 
   createPlayer() {
@@ -133,7 +140,42 @@ export default class BaseLevel extends Phaser.Scene {
   }
 
   addScore(n) {
-    this.score = Math.max(0, this.score + n); // no baja de 0
-    console.log("Puntos:", this.score); // provisorio, hasta tener el HUD
+    this.score = Math.max(0, this.score + n);
+    this.registry.set("score", this.score);
+    this.refreshHud();
+  }
+
+  refreshHud() {
+    this.hud.update({
+      level: this.cfg.level,
+      score: this.score,
+      lives: this.lives,
+      saved: this.saved,
+      required: this.cfg.requiredSaves,
+    });
+  }
+
+  loseLife() {
+    this.lives--;
+    this.registry.set("lives", this.lives);
+    this.refreshHud();
+    this.cameras.main.flash(200, 255, 0, 0);
+    if (this.lives <= 0) {
+      this.endLevel(false);
+    }
+  }
+
+  endLevel(won) {
+    if (this.levelEnded) return;
+    this.levelEnded = true;
+    this.hazards.stop();
+
+    this.time.delayedCall(400, () => {
+      if (won) {
+        this.scene.start(this.cfg.next); // siguiente nivel o pantalla de victoria
+      } else {
+        this.scene.start("GameOverScene");
+      }
+    });
   }
 }

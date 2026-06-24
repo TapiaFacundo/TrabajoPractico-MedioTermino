@@ -106,6 +106,11 @@ export default class NpcManager {
         const quedoEnPeligro = !!this.level.hazards.warningAt(npc.x);
         if (estabaEnPeligro && !quedoEnPeligro) {
           this.level.addScore(100); // salvado a tiempo
+          this.level.saved++;
+          this.level.refreshHud();
+          if (this.level.saved >= this.level.cfg.requiredSaves) {
+            this.level.endLevel(true);
+          }
         } else if (quedoEnPeligro) {
           this.level.addScore(-50); // empujado hacia el peligro
         } else {

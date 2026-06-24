@@ -110,6 +110,16 @@ export default class HazardSystem {
       }
     }
 
+    // ¿El jugador está en la zona de impacto? Pierde una vida.
+    const player = this.level.player;
+    if (Math.abs(player.x - warning.x) <= COLUMN_HALF) {
+      this.level.loseLife();
+    }
+
     this.remove(warning);
+  }
+
+  stop() {
+    if (this.timer) this.timer.remove();
   }
 }
