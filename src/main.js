@@ -1,4 +1,5 @@
 import MenuScene from './scenes/MenuScene.js';
+import Level1Scene from './scenes/Level1Scene.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -6,6 +7,7 @@ const config = {
   height: 540,
   parent: 'game',
   backgroundColor: '#15161f',
+  pixelArt: true,
   physics: {
     default: 'arcade',
     arcade: { debug: false },
@@ -14,7 +16,8 @@ const config = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [MenuScene],
+  scene: [MenuScene, Level1Scene],
+  
 };
 
 new Phaser.Game(config);

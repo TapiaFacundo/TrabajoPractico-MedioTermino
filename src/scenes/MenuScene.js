@@ -33,6 +33,6 @@ export default class MenuScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
 
-    btn.on('pointerdown', () => console.log('Botón JUGAR clickeado'));
+    btn.on('pointerdown', () => this.scene.start('Level1Scene'));
   }
 }
