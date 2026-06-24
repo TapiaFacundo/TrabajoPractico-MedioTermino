@@ -105,18 +105,22 @@ export default class NpcManager {
       onComplete: () => {
         const quedoEnPeligro = !!this.level.hazards.warningAt(npc.x);
         if (estabaEnPeligro && !quedoEnPeligro) {
-          this.level.addScore(100); // salvado a tiempo
+          this.level.addScore(100);
           this.level.saved++;
           this.level.refreshHud();
           if (this.level.saved >= this.level.cfg.requiredSaves) {
             this.level.endLevel(true);
           }
         } else if (quedoEnPeligro) {
-          this.level.addScore(-50); // empujado hacia el peligro
+          this.level.addScore(-50);
         } else {
-          this.level.addScore(-25); // empujón innecesario
+          this.level.addScore(-25);
         }
-        npc.play("walk_" + npc.color);
+
+        // Se queda un toque en la pose de empujado antes de levantarse.
+        this.level.time.delayedCall(250, () => {
+          npc.play("walk_" + npc.color);
+        });
       },
     });
   }

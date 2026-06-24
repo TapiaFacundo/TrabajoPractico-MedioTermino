@@ -3,6 +3,7 @@ import { BAND_TOP, BAND_BOTTOM } from "../utils/constants.js";
 import HazardSystem from "../utils/HazardSystem.js";
 import NpcManager from "../utils/NpcManager.js";
 import Hud from "../utils/Hud.js";
+import Enemy from "../utils/Enemy.js";
 
 export default class BaseLevel extends Phaser.Scene {
   preload() {
@@ -16,12 +17,12 @@ export default class BaseLevel extends Phaser.Scene {
       frameHeight: 32,
     });
 
-    // Objetos que caen (imágenes fijas de 64x64).
     for (const obj of ["aire", "maceta", "radio"]) {
       this.load.image(obj, "assets/" + obj + ".png");
     }
 
     NpcManager.preload(this);
+    Enemy.preload(this);
   }
 
   create() {
@@ -32,7 +33,6 @@ export default class BaseLevel extends Phaser.Scene {
     this.saved = 0;
     this.levelEnded = false;
 
-    // Fondo (960x540, calzado a la pantalla).
     this.add.image(this.scale.width / 2, this.scale.height / 2, "fondo");
 
     this.createPlayer();
@@ -42,6 +42,11 @@ export default class BaseLevel extends Phaser.Scene {
 
     this.hazards = new HazardSystem(this);
     this.hazards.start();
+
+    if (this.cfg.hasEnemy) {
+      this.enemy = new Enemy(this);
+      this.enemy.create();
+    }
 
     this.hud = new Hud(this);
     this.refreshHud();
@@ -75,13 +80,13 @@ export default class BaseLevel extends Phaser.Scene {
   update() {
     this.movePlayer();
     this.npcManager.update();
+    if (this.enemy) this.enemy.update();
   }
 
   movePlayer() {
     const body = this.player.body;
     body.setVelocity(0);
 
-    // Mientras empuja, no se mueve ni cambia de animación.
     if (!this.isPushing) {
       const speed = 220;
       const left = this.cursors.left.isDown || this.keys.A.isDown;
@@ -108,7 +113,6 @@ export default class BaseLevel extends Phaser.Scene {
       }
     }
 
-    // Profundidad del jugador (siempre).
     this.player.y = Phaser.Math.Clamp(this.player.y, BAND_TOP, BAND_BOTTOM);
     this.player.setDepth(this.player.y);
   }
@@ -122,7 +126,6 @@ export default class BaseLevel extends Phaser.Scene {
     const dir = this.player.flipX ? -1 : 1; // hacia donde mira el jugador
     const hitFrame = 4; // cuadro donde conecta el golpe
 
-    // El empujón se ejecuta en el cuadro del impacto, no al apretar.
     this.player.on(
       "animationupdate",
       function onFrame(anim, frame) {

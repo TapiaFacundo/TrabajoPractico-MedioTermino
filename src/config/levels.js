@@ -25,5 +25,6 @@ export const LEVELS = {
     requiredSaves: 6,
     hazardInterval: 1600,
     warningTime: 1000,
+    hasEnemy: true,
   },
 };
