@@ -7,7 +7,7 @@ export default class MenuScene extends Phaser.Scene {
     const { width, height } = this.scale;
 
     this.add
-      .text(width / 2, height / 2 - 90, 'CAÍDA LIBRE', {
+      .text(width / 2, height / 2 - 90, 'MOVETE PELADO', {
         fontFamily: 'monospace',
         fontSize: '56px',
         color: '#ffffff',
