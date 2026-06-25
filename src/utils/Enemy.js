@@ -18,15 +18,17 @@ export default class Enemy {
   }
 
   create() {
-    this.level.anims.create({
-      key: "enemy_walk",
-      frames: this.level.anims.generateFrameNumbers("correr_malo", {
-        start: 0,
-        end: 5,
-      }),
-      frameRate: 10,
-      repeat: -1,
-    });
+    if (!this.level.anims.exists("enemy_walk")) {
+      this.level.anims.create({
+        key: "enemy_walk",
+        frames: this.level.anims.generateFrameNumbers("correr_malo", {
+          start: 0,
+          end: 5,
+        }),
+        frameRate: 10,
+        repeat: -1,
+      });
+    }
 
     const midBand = (BAND_TOP + BAND_BOTTOM) / 2;
     this.sprite = this.level.physics.add.sprite(

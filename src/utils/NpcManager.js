@@ -26,15 +26,17 @@ export default class NpcManager {
   create() {
     // Una animación de caminar por color.
     for (const color of this.colors) {
-      this.level.anims.create({
-        key: "walk_" + color,
-        frames: this.level.anims.generateFrameNumbers("npc_" + color, {
-          start: 0,
-          end: 3,
-        }),
-        frameRate: 8,
-        repeat: -1,
-      });
+      if (!this.level.anims.exists("walk_" + color)) {
+        this.level.anims.create({
+          key: "walk_" + color,
+          frames: this.level.anims.generateFrameNumbers("npc_" + color, {
+            start: 0,
+            end: 3,
+          }),
+          frameRate: 8,
+          repeat: -1,
+        });
+      }
     }
 
     this.group = this.level.physics.add.group();
@@ -91,7 +93,7 @@ export default class NpcManager {
       30,
       this.level.scale.width - 30,
     );
-    const estabaEnPeligro = !!this.level.hazards.warningAt(npc.x, 25);
+    npc.veniaDePeligro = !!this.level.hazards.warningAt(npc.x, 40);
 
     npc.anims.stop();
     npc.setTexture("npc_empuje_" + npc.color);
@@ -103,21 +105,19 @@ export default class NpcManager {
       duration: 200,
       ease: "Quad.out",
       onComplete: () => {
-        const quedoEnPeligro = !!this.level.hazards.warningAt(npc.x);
-        if (estabaEnPeligro && !quedoEnPeligro) {
-          this.level.addScore(100);
-          this.level.saved++;
-          this.level.refreshHud();
-          if (this.level.saved >= this.level.cfg.requiredSaves) {
-            this.level.endLevel(true);
-          }
-        } else if (quedoEnPeligro) {
+        const peligroActual = this.level.hazards.warningAt(npc.x);
+
+        if (peligroActual) {
+          // Lo empujé HACIA una zona de peligro: mala decisión.
           this.level.addScore(-50);
+        } else if (npc.veniaDePeligro) {
+          // Lo saqué de un peligro y quedó a salvo: marco que fue mérito mío.
+          npc.salvadoPorMi = true;
         } else {
+          // No estaba en peligro y lo empujé igual: empujón al pedo.
           this.level.addScore(-25);
         }
 
-        // Se queda un toque en la pose de empujado antes de levantarse.
         this.level.time.delayedCall(250, () => {
           npc.play("walk_" + npc.color);
         });

@@ -53,18 +53,22 @@ export default class BaseLevel extends Phaser.Scene {
   }
 
   createPlayer() {
-    this.anims.create({
-      key: "player_walk",
-      frames: this.anims.generateFrameNumbers("correr", { start: 0, end: 5 }),
-      frameRate: 10,
-      repeat: -1,
-    });
-    this.anims.create({
-      key: "player_push",
-      frames: this.anims.generateFrameNumbers("pegar", { start: 0, end: 6 }),
-      frameRate: 18,
-      repeat: 0,
-    });
+    if (!this.anims.exists("player_walk")) {
+      this.anims.create({
+        key: "player_walk",
+        frames: this.anims.generateFrameNumbers("correr", { start: 0, end: 5 }),
+        frameRate: 10,
+        repeat: -1,
+      });
+    }
+    if (!this.anims.exists("player_push")) {
+      this.anims.create({
+        key: "player_push",
+        frames: this.anims.generateFrameNumbers("pegar", { start: 0, end: 6 }),
+        frameRate: 18,
+        repeat: 0,
+      });
+    }
 
     const midBand = (BAND_TOP + BAND_BOTTOM) / 2;
     this.player = this.physics.add.sprite(120, midBand, "correr");
@@ -180,5 +184,14 @@ export default class BaseLevel extends Phaser.Scene {
         this.scene.start("GameOverScene");
       }
     });
+  }
+
+  registrarRescate() {
+    this.addScore(100);
+    this.saved++;
+    this.refreshHud();
+    if (this.saved >= this.cfg.requiredSaves) {
+      this.endLevel(true);
+    }
   }
 }

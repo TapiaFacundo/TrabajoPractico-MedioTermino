@@ -18,7 +18,7 @@ export default class HazardSystem {
     });
   }
 
-  // ¿Hay un peligro activo sobre esta x? Lo va a usar el empujón después.
+  // ¿Hay un peligro activo sobre esta x? La usa el empujón.
   warningAt(x, margen = 0) {
     return (
       this.warnings.find((w) => Math.abs(w.x - x) <= COLUMN_HALF + margen) ||
@@ -59,7 +59,12 @@ export default class HazardSystem {
       duration: 300,
     });
 
-    const warning = { x, y, mark };
+    // NPCs que estaban en la zona al aparecer el aviso (candidatos a rescate).
+    const amenazados = this.level.npcManager
+      .getChildren()
+      .filter((npc) => Math.abs(npc.x - x) <= COLUMN_HALF);
+
+    const warning = { x, y, mark, amenazados };
     this.warnings.push(warning);
 
     // Cuando termina el aviso, cae el objeto sobre la marca.
@@ -101,16 +106,26 @@ export default class HazardSystem {
       onComplete: () => obj.destroy(),
     });
 
-    // ¿Hay algún NPC parado en la zona de impacto? Le pegó.
+    // 1) Daño: a quien esté FÍSICAMENTE en la zona cuando cae el objeto.
     for (const npc of this.level.npcManager.getChildren()) {
       if (Math.abs(npc.x - warning.x) <= COLUMN_HALF) {
-        this.level.addScore(-50); // no lo salvaron a tiempo
-        npc.setTint(0xff6666); // lo marco brevemente
+        this.level.addScore(-50); // le pegó
+        npc.setTint(0xff6666);
         this.level.time.delayedCall(300, () => npc.clearTint());
       }
     }
 
-    // ¿El jugador está en la zona de impacto? Pierde una vida.
+    // 2) Rescate: a los que YO saqué de este peligro y ya no están en la zona.
+    for (const npc of warning.amenazados) {
+      if (!npc.active) continue;
+      const sigueEnZona = Math.abs(npc.x - warning.x) <= COLUMN_HALF;
+      if (!sigueEnZona && npc.salvadoPorMi) {
+        this.level.registrarRescate();
+        npc.salvadoPorMi = false; // reseteo para el próximo peligro
+      }
+    }
+
+    // El jugador también recibe el golpe si está en la zona.
     const player = this.level.player;
     if (Math.abs(player.x - warning.x) <= COLUMN_HALF) {
       this.level.loseLife();
